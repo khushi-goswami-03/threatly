@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Threatly - Threat Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          charcoal: '#2E3037',       // Primary dark background
+          'charcoal-light': '#3A3D45', // Cards / Hover states
+          'charcoal-dark': '#222429',  // Table headers / Deep elements
+          purple: '#836B8B',         // Primary action / Active state
+          'purple-light': '#9C84A4',   // Hover state for purple
+          yellow: '#EFC04A',         // High priority / KEV / PDF
+          'yellow-hover': '#D9AD3B',   // Yellow hover
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #222429; }
+  
+  /* Subtle risk colors for dark mode */
+  .risk-Critical { background:#4A2A2A; color:#FFB3B3; border: 1px solid #6B3A3A; }
+  .risk-High     { background:#4A3A2A; color:#FFD6A5; border: 1px solid #6B553A; }
+  .risk-Medium   { background:#4A4A2A; color:#FDFFB3; border: 1px solid #6B6B3A; }
+  .risk-Low      { background:#2A4A3A; color:#A5FFD6; border: 1px solid #3A6B55; }
+  
+  /* KEV badge */
+  .kev-badge     { background:#EFC04A; color:#222429; font-weight: 800; letter-spacing: 0.05em; }
+</style>
+</head>
+<body class="text-gray-200 min-h-screen">
+
+<header class="bg-charcoal border-b border-charcoal-light px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-md">
+  <div class="flex items-center gap-4">
+    <!-- Logo -->
+    <div class="w-10 h-10 bg-purple rounded-lg flex items-center justify-center shadow-lg shadow-purple/20">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+    </div>
+    <div>
+      <h1 class="text-xl font-bold tracking-tight text-white">Threatly</h1>
+      <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+        Last NVD Sync: <span id="last-sync" class="font-mono text-gray-300">loading…</span>
+      </p>
+    </div>
+  </div>
+  
+  <div class="flex items-center gap-4">
+    <!-- Sync Button -->
+    <button onclick="triggerSync()" id="sync-btn" class="flex items-center gap-2 bg-charcoal-light hover:bg-purple border border-charcoal-light hover:border-purple text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      Sync Now
+    </button>
+    
+    <!-- PDF Download Button (Yellow) -->
+    <a href="/api/findings/report/pdf" class="flex items-center gap-2 bg-yellow hover:bg-yellow-hover text-charcoal-dark px-4 py-2 rounded-lg text-sm font-bold transition-colors shadow-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Download PDF
+    </a>
+
+    <!-- Navigation -->
+    <nav class="flex gap-1 bg-charcoal-dark p-1 rounded-lg border border-charcoal-light ml-2">
+      <button onclick="showTab('dashboard')" id="tab-btn-dashboard" class="px-4 py-1.5 rounded-md text-sm font-medium bg-purple text-white shadow-sm transition-all">Dashboard</button>
+      <button onclick="showTab('assets')" id="tab-btn-assets" class="px-4 py-1.5 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all">Assets</button>
+    </nav>
+  </div>
+</header>
+
+<main class="px-8 py-8 max-w-7xl mx-auto">
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard">
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-charcoal border border-charcoal-light rounded-xl p-5 shadow-lg">
+        <div class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total CVEs</div>
+        <div class="text-3xl font-bold text-white mt-2" id="stat-cves">—</div>
+      </div>
+      <div class="bg-charcoal border border-charcoal-light rounded-xl p-5 shadow-lg">
+        <div class="text-xs font-medium text-gray-400 uppercase tracking-wider">CISA KEV</div>
+        <div class="text-3xl font-bold text-yellow mt-2" id="stat-kev">—</div>
+      </div>
+      <div class="bg-charcoal border border-charcoal-light rounded-xl p-5 shadow-lg">
+        <div class="text-xs font-medium text-gray-400 uppercase tracking-wider">Critical Findings</div>
+        <div class="text-3xl font-bold text-purple-light mt-2" id="stat-critical">—</div>
+      </div>
+      <div class="bg-charcoal border border-charcoal-light rounded-xl p-5 shadow-lg">
+        <div class="text-xs font-medium text-gray-400 uppercase tracking-wider">Monitored Assets</div>
+        <div class="text-3xl font-bold text-green-400 mt-2" id="stat-assets">—</div>
+      </div>
+    </section>
+
+    <!-- Severity Bars -->
+    <section class="bg-charcoal border border-charcoal-light rounded-xl p-6 mb-8 shadow-lg">
+      <h2 class="text-base font-semibold text-white mb-4">Findings by Risk Level</h2>
+      <div class="space-y-3" id="severity-bars"></div>
+    </section>
+
+    <!-- Findings Table -->
+    <section class="bg-charcoal border border-charcoal-light rounded-xl overflow-hidden shadow-lg">
+      <div class="px-6 py-4 border-b border-charcoal-light flex items-center justify-between bg-charcoal-dark">
+        <h2 class="text-base font-semibold text-white">Prioritized Findings</h2>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-gray-400 font-medium">Filter:</label>
+          <select id="risk-filter" onchange="loadDashboard()" class="bg-charcoal border border-charcoal-light text-sm text-white rounded-md px-2 py-1 outline-none focus:border-purple">
+            <option value="">All Risk Levels</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-charcoal-dark text-gray-400 text-xs uppercase tracking-wider border-b border-charcoal-light">
+            <tr>
+              <th class="text-left px-6 py-3 font-medium">Score</th>
+              <th class="text-left px-6 py-3 font-medium">CVE</th>
+              <th class="text-left px-6 py-3 font-medium">Asset</th>
+              <th class="text-left px-6 py-3 font-medium">Risk</th>
+              <th class="text-left px-6 py-3 font-medium">KEV</th>
+              <th class="text-left px-6 py-3 font-medium">Description</th>
+            </tr>
+          </thead>
+          <tbody id="findings-body" class="divide-y divide-charcoal-light"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ASSETS TAB -->
+  <div id="tab-assets" class="hidden">
+    <div class="bg-charcoal border border-charcoal-light rounded-xl p-6 mb-8 shadow-lg">
+      <h2 class="text-base font-semibold text-white mb-4" id="form-title">Add New Asset</h2>
+      <form id="asset-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input type="hidden" id="asset-id-hidden">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Asset ID (unique)</label>
+          <input type="text" id="asset-id" required class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Name</label>
+          <input type="text" id="asset-name" required class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Vendor (CPE)</label>
+          <input type="text" id="asset-vendor" required class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Product (CPE)</label>
+          <input type="text" id="asset-product" required class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Version</label>
+          <input type="text" id="asset-version" required class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Exposure</label>
+          <select id="asset-exposure" class="w-full bg-charcoal-dark border border-charcoal-light rounded-lg p-2 text-sm text-white focus:border-purple outline-none transition-all">
+            <option value="internal">Internal</option>
+            <option value="internet-facing">Internet-facing</option>
+          </select>
+        </div>
+        <div class="md:col-span-3 flex gap-3 mt-2">
+          <button type="submit" class="bg-purple hover:bg-purple-light text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Save Asset</button>
+          <button type="button" onclick="resetForm()" class="bg-charcoal-light hover:bg-charcoal text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bg-charcoal border border-charcoal-light rounded-xl overflow-hidden shadow-lg">
+      <table class="w-full text-sm">
+        <thead class="bg-charcoal-dark text-gray-400 text-xs uppercase tracking-wider border-b border-charcoal-light">
+          <tr>
+            <th class="text-left px-6 py-3 font-medium">ID</th>
+            <th class="text-left px-6 py-3 font-medium">Name</th>
+            <th class="text-left px-6 py-3 font-medium">Vendor / Product</th>
+            <th class="text-left px-6 py-3 font-medium">Version</th>
+            <th class="text-left px-6 py-3 font-medium">Exposure</th>
+            <th class="text-right px-6 py-3 font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="assets-body" class="divide-y divide-charcoal-light"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function showTab(tab) {
+  document.getElementById('tab-dashboard').classList.add('hidden');
+  document.getElementById('tab-assets').classList.add('hidden');
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  
+  document.querySelectorAll('nav button').forEach(b => {
+    b.className = 'px-4 py-1.5 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all';
+  });
+  document.getElementById('tab-btn-' + tab).className = 'px-4 py-1.5 rounded-md text-sm font-medium bg-purple text-white shadow-sm transition-all';
+  
+  if (tab === 'assets') loadAssetsTable();
+}
+
+async function safeJson(url, options) {
+  const r = await fetch(url, options);
+  if (!r.ok) throw new Error(url + " -> " + r.status);
+  return r.json();
+}
+
+async function triggerSync() {
+  const btn = document.getElementById('sync-btn');
+  const original = btn.innerHTML;
+  btn.innerHTML = 'Syncing...';
+  btn.disabled = true;
+  try {
+    await fetch('/api/sync/full-sync', { method: 'POST' });
+    setTimeout(() => { loadDashboard(); btn.innerHTML = original; btn.disabled = false; }, 3000);
+  } catch(e) { console.error(e); btn.innerHTML = 'Error'; }
+}
+
+async function loadDashboard() {
+  try {
+    const stats = await safeJson('/api/sync/stats');
+    document.getElementById('stat-cves').textContent = stats.total_cves;
+    document.getElementById('stat-kev').textContent = stats.total_kev;
+    document.getElementById('stat-assets').textContent = stats.total_assets;
+  } catch (e) { console.error(e); }
+
+  try {
+    const allFindings = await safeJson('/api/findings?limit=500');
+    const sorted = allFindings.sort((a, b) => b.score - a.score);
+    
+    document.getElementById('stat-critical').textContent = sorted.filter(f => f.risk_level === 'Critical').length;
+    renderSeverity(sorted);
+    
+    const filter = document.getElementById('risk-filter').value;
+    const tableFindings = filter ? sorted.filter(f => f.risk_level === filter) : sorted;
+    renderFindings(tableFindings.slice(0, 50));
+  } catch (e) { console.error(e); }
+
+  try {
+    const sync = await safeJson('/api/sync/status');
+    document.getElementById('last-sync').textContent = sync.last_nvd_sync ? new Date(sync.last_nvd_sync).toLocaleString() : "Never";
+  } catch (e) { document.getElementById('last-sync').textContent = "Unavailable"; }
+}
+
+function renderSeverity(findings) {
+  const counts = { Critical:0, High:0, Medium:0, Low:0 };
+  findings.forEach(f => { if (counts[f.risk_level] !== undefined) counts[f.risk_level]++; });
+  const total = findings.length || 1;
+  // Use the theme colors
+  const colors = { Critical:'bg-red-500', High:'bg-orange-400', Medium:'bg-yellow', Low:'bg-green-500' };
+  document.getElementById('severity-bars').innerHTML = Object.entries(counts).map(([level, n]) => `
+    <div class="flex items-center gap-3">
+      <div class="w-20 text-xs font-medium text-gray-400">${level}</div>
+      <div class="flex-1 bg-charcoal-dark rounded-full h-2 overflow-hidden border border-charcoal-light">
+        <div class="${colors[level]} h-full rounded-full" style="width:${(n/total*100).toFixed(1)}%"></div>
+      </div>
+      <div class="w-10 text-right text-xs font-mono text-gray-300">${n}</div>
+    </div>
+  `).join('');
+}
+
+function renderFindings(rows) {
+  const body = document.getElementById('findings-body');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No findings match this filter.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(f => `
+    <tr class="hover:bg-charcoal-light/50 transition-colors">
+      <td class="px-6 py-3 font-mono font-semibold text-white">${f.score ?? "—"}</td>
+      <td class="px-6 py-3 font-mono text-purple-light">${f.cve_id}</td>
+      <td class="px-6 py-3 text-gray-300">${f.asset_name ?? f.asset_id}</td>
+      <td class="px-6 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold risk-${f.risk_level}">${f.risk_level ?? "—"}</span></td>
+      <td class="px-6 py-3">${f.is_kev ? '<span class="px-2 py-0.5 rounded text-xs font-bold kev-badge">KEV</span>' : '<span class="text-gray-600">—</span>'}</td>
+      <td class="px-6 py-3 text-gray-400 max-w-xl truncate">${(f.description || '').slice(0, 100)}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadAssetsTable() {
+  try {
+    const assets = await safeJson('/api/assets');
+    const body = document.getElementById('assets-body');
+    if (!assets.length) {
+      body.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No assets. Add one above.</td></tr>';
+      return;
+    }
+    body.innerHTML = assets.map(a => `
+      <tr class="hover:bg-charcoal-light/50 transition-colors">
+        <td class="px-6 py-3 font-mono text-gray-300">${a.id}</td>
+        <td class="px-6 py-3 font-medium text-white">${a.name}</td>
+        <td class="px-6 py-3 font-mono text-xs text-gray-400">${a.vendor} / ${a.product}</td>
+        <td class="px-6 py-3 text-gray-300">${a.version}</td>
+        <td class="px-6 py-3">${a.exposure === 'internet-facing' ? '<span class="text-yellow font-medium">Internet-facing</span>' : '<span class="text-gray-400">Internal</span>'}</td>
+        <td class="px-6 py-3 text-right space-x-3">
+          <button onclick='editAsset(${JSON.stringify(a)})' class="text-purple-light hover:text-purple text-xs font-semibold">Edit</button>
+          <button onclick="deleteAsset('${a.id}')" class="text-red-400 hover:text-red-300 text-xs font-semibold">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) { console.error(e); }
+}
+
+document.getElementById('asset-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('asset-id-hidden').value || document.getElementById('asset-id').value;
+  const payload = {
+    id: id, name: document.getElementById('asset-name').value,
+    vendor: document.getElementById('asset-vendor').value, product: document.getElementById('asset-product').value,
+    version: document.getElementById('asset-version').value, exposure: document.getElementById('asset-exposure').value,
+    type: 'server', os: '', owner: '', tags: []
+  };
+  const method = document.getElementById('asset-id-hidden').value ? 'PUT' : 'POST';
+  const url = method === 'PUT' ? `/api/assets/${id}` : '/api/assets';
+
+  try {
+    await safeJson(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    await fetch('/api/sync/run', { method: 'POST' }); 
+    resetForm(); loadAssetsTable(); loadDashboard();
+  } catch (err) {
+    alert(err.message.includes('409') ? "Asset ID already exists." : "Error saving asset.");
+  }
+});
+
+function editAsset(a) {
+  document.getElementById('form-title').textContent = "Edit Asset";
+  document.getElementById('asset-id-hidden').value = a.id;
+  document.getElementById('asset-id').value = a.id;
+  document.getElementById('asset-id').disabled = true;
+  document.getElementById('asset-name').value = a.name || '';
+  document.getElementById('asset-vendor').value = a.vendor || '';
+  document.getElementById('asset-product').value = a.product || '';
+  document.getElementById('asset-version').value = a.version || '';
+  document.getElementById('asset-exposure').value = a.exposure || 'internal';
+}
+
+function resetForm() {
+  document.getElementById('form-title').textContent = "Add New Asset";
+  document.getElementById('asset-form').reset();
+  document.getElementById('asset-id-hidden').value = '';
+  document.getElementById('asset-id').disabled = false;
+}
+
+async function deleteAsset(id) {
+  if (!confirm("Delete asset " + id + "? This will also remove its findings.")) return;
+  try {
+    await fetch(`/api/assets/${id}`, { method: 'DELETE' });
+    loadAssetsTable(); loadDashboard();
+  } catch (err) { alert("Error deleting."); }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
