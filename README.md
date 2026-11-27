@@ -127,13 +127,13 @@ pytest -q
 ## 📸 Screenshots
 
 **Dashboard Overview**
-![Dashboard](Screenshots/dashboard.png)
+![Dashboard](./Screenshots/dashboard.png)
 
 **Asset Management (CRUD)**
-![Assets](Screenshots/assets.png)
+![Assets](./Screenshots/assets.png)
 
 **Generated PDF Report**
-![PDF Report](Screenshots/report.png)
+![PDF Report](./Screenshots/report.png)
 
 **Findings Table**
-![Findings](Screenshots/findings.png)
+![Findings](./Screenshots/findings.png)
