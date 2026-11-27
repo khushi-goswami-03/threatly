@@ -127,13 +127,13 @@ pytest -q
 ## 📸 Screenshots
 
 **Dashboard Overview**
-![Dashboard](./Screenshots/dashboard.PNG)
+![Dashboard](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/dashboard.PNG)
 
 **Asset Management (CRUD)**
-![Assets](./Screenshots/assets.PNG)
+![Assets](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/assets.PNG)
 
 **Generated PDF Report**
-![PDF Report](./Screenshots/report.PNG)
+![PDF Report](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/report.PNG)
 
 **Findings Table**
-![Findings](./Screenshots/findings.PNG)
+![Findings](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/findings.PNG)
