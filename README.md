@@ -125,15 +125,4 @@ pytest -q
 4. EPSS: The EPSS (Exploit Prediction Scoring System) multiplier is implemented in the scoring function but not enabled in the ingestion pipeline.
 
 ## 📸 Screenshots
-
-**Dashboard Overview**
-![Dashboard](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/dashboard.PNG)
-
-**Asset Management (CRUD)**
-![Assets](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/assets.PNG)
-
-**Generated PDF Report**
-![PDF Report](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/report.PNG)
-
-**Findings Table**
-![Findings](https://raw.githubusercontent.com/khushi-goswami-03/threatly/main/Screenshots/findings.PNG)
+<img width="1351" height="634" alt="dashboard" src="https://github.com/user-attachments/assets/595b62ab-6bdd-43f2-8e73-aa5a3de31046" />
