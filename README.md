@@ -123,6 +123,3 @@ pytest -q
 2. Keyless Rate Limits: Without an NVD API key, the seed sync takes ~15 minutes due to the 5-requests-per-30-seconds limit.
 3. Single-Threaded Scheduler: APScheduler runs inside the FastAPI process. In a multi-worker production deployment, this would trigger duplicate syncs and requires a distributed lock (e.g., Redis) or a dedicated Celery worker.
 4. EPSS: The EPSS (Exploit Prediction Scoring System) multiplier is implemented in the scoring function but not enabled in the ingestion pipeline.
-
-## 📸 Screenshots
-<img width="1351" height="634" alt="dashboard" src="https://github.com/user-attachments/assets/595b62ab-6bdd-43f2-8e73-aa5a3de31046" />
