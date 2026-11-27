@@ -135,5 +135,5 @@ pytest -q
 **Generated PDF Report**
 ![PDF Report](Screenshots/report.png)
 
-**Findings**
-![Threats matched](Screenshots/findings.png)
+**Findings Table**
+![Findings](Screenshots/findings.png)
