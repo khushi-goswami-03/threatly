@@ -2,6 +2,11 @@
 
 Threatly is a live Threat Intelligence Platform that ingests real-time CVE data from the NVD API 2.0, cross-references it with the CISA KEV catalog, matches it against user-defined infrastructure via CPE, scores risk deterministically, and generates actionable PDF reports.
 
+## 🐳 Quick Demo (Docker)
+
+```bash
+docker compose up --build
+
 ## 🚀 Quick Start
 
 ### Prerequisites

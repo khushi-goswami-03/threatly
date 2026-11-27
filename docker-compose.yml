@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tip
+      POSTGRES_PASSWORD: tip
+      POSTGRES_DB: tip
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tip"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://tip:tip@db:5432/tip
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      SYNC_INTERVAL_HOURS: 2
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python -c 'from app.db import engine, Base; import app.models; Base.metadata.create_all(bind=engine)' &&
+             python -c 'from app.ingestion.nvd import sync_nvd; sync_nvd(days_back=7)' &&
+             python -c 'from app.ingestion.kev import sync_kev; sync_kev()' &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+             

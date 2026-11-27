@@ -9,13 +9,13 @@
     theme: {
       extend: {
         colors: {
-          charcoal: '#2E3037',       // Primary dark background
-          'charcoal-light': '#3A3D45', // Cards / Hover states
-          'charcoal-dark': '#222429',  // Table headers / Deep elements
-          purple: '#836B8B',         // Primary action / Active state
-          'purple-light': '#9C84A4',   // Hover state for purple
-          yellow: '#EFC04A',         // High priority / KEV / PDF
-          'yellow-hover': '#D9AD3B',   // Yellow hover
+          charcoal: '#2E3037',
+          'charcoal-light': '#3A3D45',
+          'charcoal-dark': '#222429',
+          purple: '#836B8B',
+          'purple-light': '#9C84A4',
+          yellow: '#EFC04A',
+          'yellow-hover': '#D9AD3B',
         }
       }
     }
@@ -23,14 +23,10 @@
 </script>
 <style>
   body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #222429; }
-  
-  /* Subtle risk colors for dark mode */
   .risk-Critical { background:#4A2A2A; color:#FFB3B3; border: 1px solid #6B3A3A; }
   .risk-High     { background:#4A3A2A; color:#FFD6A5; border: 1px solid #6B553A; }
   .risk-Medium   { background:#4A4A2A; color:#FDFFB3; border: 1px solid #6B6B3A; }
   .risk-Low      { background:#2A4A3A; color:#A5FFD6; border: 1px solid #3A6B55; }
-  
-  /* KEV badge */
   .kev-badge     { background:#EFC04A; color:#222429; font-weight: 800; letter-spacing: 0.05em; }
 </style>
 </head>
@@ -38,7 +34,6 @@
 
 <header class="bg-charcoal border-b border-charcoal-light px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-md">
   <div class="flex items-center gap-4">
-    <!-- Logo -->
     <div class="w-10 h-10 bg-purple rounded-lg flex items-center justify-center shadow-lg shadow-purple/20">
       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
     </div>
@@ -47,24 +42,23 @@
       <p class="text-xs text-gray-400 mt-0.5 flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
         Last NVD Sync: <span id="last-sync" class="font-mono text-gray-300">loading…</span>
+        <span class="text-gray-600">|</span>
+        <span>Auto-refresh: <span id="auto-refresh" class="text-gray-300">30s</span></span>
       </p>
     </div>
   </div>
   
   <div class="flex items-center gap-4">
-    <!-- Sync Button -->
     <button onclick="triggerSync()" id="sync-btn" class="flex items-center gap-2 bg-charcoal-light hover:bg-purple border border-charcoal-light hover:border-purple text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-sm">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
       Sync Now
     </button>
     
-    <!-- PDF Download Button (Yellow) -->
     <a href="/api/findings/report/pdf" class="flex items-center gap-2 bg-yellow hover:bg-yellow-hover text-charcoal-dark px-4 py-2 rounded-lg text-sm font-bold transition-colors shadow-sm">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
       Download PDF
     </a>
 
-    <!-- Navigation -->
     <nav class="flex gap-1 bg-charcoal-dark p-1 rounded-lg border border-charcoal-light ml-2">
       <button onclick="showTab('dashboard')" id="tab-btn-dashboard" class="px-4 py-1.5 rounded-md text-sm font-medium bg-purple text-white shadow-sm transition-all">Dashboard</button>
       <button onclick="showTab('assets')" id="tab-btn-assets" class="px-4 py-1.5 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all">Assets</button>
@@ -76,7 +70,6 @@
 
   <!-- DASHBOARD TAB -->
   <div id="tab-dashboard">
-    <!-- Summary Cards -->
     <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
       <div class="bg-charcoal border border-charcoal-light rounded-xl p-5 shadow-lg">
         <div class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total CVEs</div>
@@ -96,38 +89,60 @@
       </div>
     </section>
 
-    <!-- Severity Bars -->
     <section class="bg-charcoal border border-charcoal-light rounded-xl p-6 mb-8 shadow-lg">
       <h2 class="text-base font-semibold text-white mb-4">Findings by Risk Level</h2>
       <div class="space-y-3" id="severity-bars"></div>
     </section>
 
-    <!-- Findings Table -->
     <section class="bg-charcoal border border-charcoal-light rounded-xl overflow-hidden shadow-lg">
-      <div class="px-6 py-4 border-b border-charcoal-light flex items-center justify-between bg-charcoal-dark">
+      <div class="px-6 py-4 border-b border-charcoal-light flex flex-wrap items-center justify-between gap-4 bg-charcoal-dark">
         <h2 class="text-base font-semibold text-white">Prioritized Findings</h2>
-        <div class="flex items-center gap-2">
-          <label class="text-xs text-gray-400 font-medium">Filter:</label>
-          <select id="risk-filter" onchange="loadDashboard()" class="bg-charcoal border border-charcoal-light text-sm text-white rounded-md px-2 py-1 outline-none focus:border-purple">
-            <option value="">All Risk Levels</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
+        
+        <div class="flex items-center gap-4 flex-wrap">
+          <!-- Search -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="cve-search" placeholder="Search CVE, Asset..." 
+              class="bg-charcoal border border-charcoal-light text-sm text-white rounded-md pl-9 pr-3 py-1.5 outline-none focus:border-purple w-56 transition-all"
+              oninput="filterFindings()">
+          </div>
+          
+          <!-- Sort Dropdown -->
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-gray-400 font-medium">Sort:</label>
+            <select id="sort-filter" onchange="filterFindings()" class="bg-charcoal border border-charcoal-light text-sm text-white rounded-md px-2 py-1.5 outline-none focus:border-purple">
+              <option value="score">Highest Risk</option>
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+
+          <!-- Risk Dropdown -->
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-gray-400 font-medium">Risk:</label>
+            <select id="risk-filter" onchange="filterFindings()" class="bg-charcoal border border-charcoal-light text-sm text-white rounded-md px-2 py-1.5 outline-none focus:border-purple">
+              <option value="">All Risk Levels</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-charcoal-dark text-gray-400 text-xs uppercase tracking-wider border-b border-charcoal-light">
-            <tr>
-              <th class="text-left px-6 py-3 font-medium">Score</th>
-              <th class="text-left px-6 py-3 font-medium">CVE</th>
-              <th class="text-left px-6 py-3 font-medium">Asset</th>
-              <th class="text-left px-6 py-3 font-medium">Risk</th>
-              <th class="text-left px-6 py-3 font-medium">KEV</th>
-              <th class="text-left px-6 py-3 font-medium">Description</th>
-            </tr>
+           <tr>
+  <th class="text-left px-6 py-3 font-medium">Score</th>
+  <th class="text-left px-6 py-3 font-medium">CVE</th>
+  <th class="text-left px-6 py-3 font-medium">Published</th>
+  <th class="text-left px-6 py-3 font-medium">Matched</th>
+  <th class="text-left px-6 py-3 font-medium">Asset</th>
+  <th class="text-left px-6 py-3 font-medium">Risk</th>
+  <th class="text-left px-6 py-3 font-medium">KEV</th>
+  <th class="text-left px-6 py-3 font-medium">Description</th>
+</tr>
           </thead>
           <tbody id="findings-body" class="divide-y divide-charcoal-light"></tbody>
         </table>
@@ -135,7 +150,7 @@
     </section>
   </div>
 
-  <!-- ASSETS TAB -->
+  <!-- ASSETS TAB (Remains exactly the same) -->
   <div id="tab-assets" class="hidden">
     <div class="bg-charcoal border border-charcoal-light rounded-xl p-6 mb-8 shadow-lg">
       <h2 class="text-base font-semibold text-white mb-4" id="form-title">Add New Asset</h2>
@@ -195,6 +210,9 @@
 </main>
 
 <script>
+let refreshCounter = 30;
+let refreshInterval;
+
 function showTab(tab) {
   document.getElementById('tab-dashboard').classList.add('hidden');
   document.getElementById('tab-assets').classList.add('hidden');
@@ -226,6 +244,10 @@ async function triggerSync() {
 }
 
 async function loadDashboard() {
+  // Reset the auto-refresh counter
+  refreshCounter = 30;
+  document.getElementById('auto-refresh').textContent = refreshCounter + 's';
+
   try {
     const stats = await safeJson('/api/sync/stats');
     document.getElementById('stat-cves').textContent = stats.total_cves;
@@ -234,15 +256,16 @@ async function loadDashboard() {
   } catch (e) { console.error(e); }
 
   try {
+    // Fetch 500 latest findings. Note: We need the CVE modified_date to sort by date, 
+    // but our findings API returns findings sorted by score. 
+    // For accurate oldest/newest sorting, we would need the CVE date in the payload.
     const allFindings = await safeJson('/api/findings?limit=500');
-    const sorted = allFindings.sort((a, b) => b.score - a.score);
+    window.allFindingsData = allFindings;
     
-    document.getElementById('stat-critical').textContent = sorted.filter(f => f.risk_level === 'Critical').length;
-    renderSeverity(sorted);
+    document.getElementById('stat-critical').textContent = allFindings.filter(f => f.risk_level === 'Critical').length;
+    renderSeverity(allFindings);
     
-    const filter = document.getElementById('risk-filter').value;
-    const tableFindings = filter ? sorted.filter(f => f.risk_level === filter) : sorted;
-    renderFindings(tableFindings.slice(0, 50));
+    filterFindings();
   } catch (e) { console.error(e); }
 
   try {
@@ -255,7 +278,6 @@ function renderSeverity(findings) {
   const counts = { Critical:0, High:0, Medium:0, Low:0 };
   findings.forEach(f => { if (counts[f.risk_level] !== undefined) counts[f.risk_level]++; });
   const total = findings.length || 1;
-  // Use the theme colors
   const colors = { Critical:'bg-red-500', High:'bg-orange-400', Medium:'bg-yellow', Low:'bg-green-500' };
   document.getElementById('severity-bars').innerHTML = Object.entries(counts).map(([level, n]) => `
     <div class="flex items-center gap-3">
@@ -268,22 +290,72 @@ function renderSeverity(findings) {
   `).join('');
 }
 
+function filterFindings() {
+  if (!window.allFindingsData) return;
+  
+  const query = document.getElementById('cve-search').value.toLowerCase();
+  const risk = document.getElementById('risk-filter').value;
+  const sort = document.getElementById('sort-filter').value;
+  
+  let filtered = [...window.allFindingsData];
+  
+  // 1. Apply Search Filter
+  if (query) {
+    filtered = filtered.filter(f => 
+      (f.cve_id || '').toLowerCase().includes(query) ||
+      (f.asset_name || '').toLowerCase().includes(query) ||
+      (f.description || '').toLowerCase().includes(query)
+    );
+  }
+  
+  // 2. Apply Risk Filter
+  if (risk) {
+    filtered = filtered.filter(f => f.risk_level === risk);
+  }
+  
+    // 3. Apply Sorting
+  if (sort === 'score') {
+    filtered.sort((a, b) => b.score - a.score);
+  } else if (sort === 'newest') {
+    filtered.sort((a, b) => new Date(b.published_date || 0) - new Date(a.published_date || 0));
+  } else if (sort === 'oldest') {
+    filtered.sort((a, b) => new Date(a.published_date || 0) - new Date(b.published_date || 0));
+  }
+  
+  // 4. Render the table
+  renderFindings(filtered.slice(0, 50));
+}
+
 function renderFindings(rows) {
   const body = document.getElementById('findings-body');
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No findings match this filter.</td></tr>';
+    body.innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-gray-500">No findings match your search or filter.</td></tr>';
     return;
   }
-  body.innerHTML = rows.map(f => `
+    body.innerHTML = rows.map(f => {
+    // Format Published Date (e.g., "15 Nov 2026")
+    const pubDate = f.published_date 
+      ? new Date(f.published_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) 
+      : "—";
+      
+    // Format Matched Date (e.g., "25 Nov, 22:15")
+    const matchDateObj = f.first_seen ? new Date(f.first_seen) : null;
+    const matchDate = matchDateObj 
+      ? matchDateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + matchDateObj.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) 
+      : "—";
+
+    return `
     <tr class="hover:bg-charcoal-light/50 transition-colors">
       <td class="px-6 py-3 font-mono font-semibold text-white">${f.score ?? "—"}</td>
       <td class="px-6 py-3 font-mono text-purple-light">${f.cve_id}</td>
+      <td class="px-6 py-3 text-xs text-gray-400 whitespace-nowrap">${pubDate}</td>
+      <td class="px-6 py-3 text-xs text-gray-400 whitespace-nowrap">${matchDate}</td>
       <td class="px-6 py-3 text-gray-300">${f.asset_name ?? f.asset_id}</td>
       <td class="px-6 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold risk-${f.risk_level}">${f.risk_level ?? "—"}</span></td>
       <td class="px-6 py-3">${f.is_kev ? '<span class="px-2 py-0.5 rounded text-xs font-bold kev-badge">KEV</span>' : '<span class="text-gray-600">—</span>'}</td>
-      <td class="px-6 py-3 text-gray-400 max-w-xl truncate">${(f.description || '').slice(0, 100)}</td>
+      <td class="px-6 py-3 text-gray-400 max-w-sm truncate">${(f.description || '').slice(0, 70)}</td>
     </tr>
-  `).join('');
+  `}).join('');
 }
 
 async function loadAssetsTable() {
@@ -358,7 +430,17 @@ async function deleteAsset(id) {
   } catch (err) { alert("Error deleting."); }
 }
 
+// Initialize and start Auto-Refresh loop
 loadDashboard();
+
+refreshInterval = setInterval(() => {
+  refreshCounter--;
+  if (refreshCounter <= 0) {
+    loadDashboard(); // This resets refreshCounter back to 30
+  } else {
+    document.getElementById('auto-refresh').textContent = refreshCounter + 's';
+  }
+}, 1000);
 </script>
 </body>
 </html>

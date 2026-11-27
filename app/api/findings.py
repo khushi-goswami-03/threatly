@@ -20,12 +20,18 @@ def list_findings(asset_id: str | None = None, risk_level: str | None = None, li
             cve = db.get(CVE, f.cve_id)
             asset = db.get(Asset, f.asset_id)
             out.append({
-                "id": f.id, "asset_id": f.asset_id, "asset_name": asset.name if asset else None,
-                "cve_id": f.cve_id, "description": cve.description if cve else None,
-                "score": f.score, "risk_level": f.risk_level,
+                "id": f.id,
+                "asset_id": f.asset_id,
+                "asset_name": asset.name if asset else None,
+                "cve_id": f.cve_id,
+                "description": cve.description if cve else None,
+                "score": f.score,
+                "risk_level": f.risk_level,
                 "is_kev": cve.is_kev if cve else False,
+                "published_date": cve.published_date if cve else None,
                 "references": cve.references if cve else [],
-                "matched_cpe": f.matched_cpe, "first_seen": f.first_seen,
+                "matched_cpe": f.matched_cpe,
+                "first_seen": f.first_seen,
             })
         return out
     finally:

@@ -8,6 +8,10 @@ from app.matching import run_matching
 from app.api import cves, assets, findings, sync
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+from fastapi.responses import JSONResponse
 
 scheduler = BackgroundScheduler()
 
@@ -33,6 +37,12 @@ app.include_router(assets.router, prefix="/api")
 app.include_router(findings.router, prefix="/api")
 app.include_router(sync.router, prefix="/api")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
+app.state.limiter = limiter
+
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request, exc):
+    return JSONResponse(status_code=429, content={"detail": "Too many requests"})
 
 @app.get("/")
 def dashboard():
