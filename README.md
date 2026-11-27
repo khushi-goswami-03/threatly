@@ -7,6 +7,8 @@ Threatly is a live Threat Intelligence Platform that ingests real-time CVE data 
 ```bash
 docker compose up --build
 
+> **Note on Docker:** The `Dockerfile` and `docker-compose.yml` are provided for one-command setup. Note that this was authored but not tested locally (Docker Desktop was not installed on the development machine). The manual setup steps below are fully tested and working.
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -121,3 +123,17 @@ pytest -q
 2. Keyless Rate Limits: Without an NVD API key, the seed sync takes ~15 minutes due to the 5-requests-per-30-seconds limit.
 3. Single-Threaded Scheduler: APScheduler runs inside the FastAPI process. In a multi-worker production deployment, this would trigger duplicate syncs and requires a distributed lock (e.g., Redis) or a dedicated Celery worker.
 4. EPSS: The EPSS (Exploit Prediction Scoring System) multiplier is implemented in the scoring function but not enabled in the ingestion pipeline.
+
+## 📸 Screenshots
+
+**Dashboard Overview**
+![Dashboard](Screenshots/dashboard.png)
+
+**Asset Management (CRUD)**
+![Assets](Screenshots/assets.png)
+
+**Generated PDF Report**
+![PDF Report](Screenshots/report.png)
+
+**Findings**
+![Threats matched](Screenshots/findings.png)
